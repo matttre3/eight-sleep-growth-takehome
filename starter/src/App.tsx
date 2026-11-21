@@ -8,6 +8,7 @@ import { Results } from './sections/Results'
 import { Science } from './sections/Science'
 import { Testimonials } from './sections/Testimonials'
 import { ReviewWall } from './sections/ReviewWall'
+import { Comparison } from './sections/Comparison'
 import { Advisory } from './sections/Advisory'
 import { Pricing } from './sections/Pricing'
 import { ClosingCta } from './sections/ClosingCta'
@@ -33,6 +34,7 @@ export default function App() {
         <Science />
         <Testimonials />
         <ReviewWall />
+        <Comparison />
         <Advisory />
         <Pricing selectedProfile={profile} />
         <ClosingCta />

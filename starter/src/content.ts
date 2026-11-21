@@ -103,6 +103,23 @@ export const reviewWall = {
   ],
 }
 
+export const comparison = {
+  heading: 'How the Drift compares',
+  subhead: 'Against the two products people ask us about most.',
+  products: ['Drift Pro', 'Cooling pad', 'Smart mattress'],
+  rows: [
+    { feature: 'Dual-zone temperature', values: ['Yes', 'One zone', 'Yes'] },
+    { feature: 'Temperature range', values: ['54° to 112°F', '60° to 105°F', '62° to 100°F'] },
+    { feature: 'Adjusts before you wake', values: ['Yes', 'No', 'No'] },
+    { feature: 'Snore-triggered elevation', values: ['Yes', 'No', 'No'] },
+    { feature: 'Integrated audio', values: ['Yes', 'No', 'No'] },
+    { feature: 'Works on your mattress', values: ['Yes', 'Yes', 'Replaces it'] },
+    { feature: 'Sleep tracking, no wearable', values: ['Yes', 'No', 'Yes'] },
+    { feature: 'Trial', values: ['60 nights', '30 nights', '100 nights'] },
+  ],
+  footnote: 'Comparison against category averages, not a specific named product. Invented for this exercise.',
+}
+
 export const advisory = {
   heading: 'Who checks our work',
   people: [

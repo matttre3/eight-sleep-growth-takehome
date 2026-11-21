@@ -149,3 +149,37 @@ a { color: inherit; }
   .footer-meta { text-align: left; }
   .footer-meta nav { justify-content: flex-start; }
 }
+
+/* Desktop shows every product; mobile compares Drift Pro with one alternative. */
+.comparison-frame { margin-top: 32px; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.comparison-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; }
+.comparison-table th, .comparison-table td { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+.comparison-table thead th { font-size: 17px; font-weight: 600; background: var(--surface); }
+.comparison-feature-col { width: 34%; }
+.comparison-table tbody th { text-align: left; font-size: 15px; font-weight: 500; background: var(--bg); }
+.comparison-table tbody td { font-size: 15px; color: var(--muted); }
+.comparison-table tr > :nth-child(2) { background: var(--surface); color: var(--text); }
+.comparison-table tbody tr:last-child > * { border-bottom: 0; }
+.comparison-mobile { display: none; }
+@media (max-width: 860px) {
+  .comparison-table th, .comparison-table td { padding: 16px; }
+}
+@media (max-width: 727px) {
+  .comparison-desktop { display: none; }
+  .comparison-mobile { display: block; margin-top: 24px; }
+  /* Overlap the navigation border by 1px to avoid fractional-pixel seams. */
+  .comparison-mobile-header { position: sticky; top: 64px; z-index: 10; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 0 24px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .comparison-mobile-header::before { content: ''; position: absolute; inset: -1px -24px 0; z-index: -1; background: var(--bg); pointer-events: none; }
+  .comparison-reference { display: grid; grid-template-rows: auto minmax(48px, 1fr); gap: 8px; min-width: 0; padding: 0 12px; overflow-wrap: anywhere; }
+  .comparison-header-label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; margin-bottom: 0; }
+  .comparison-header-label svg { flex-shrink: 0; }
+  .comparison-mobile-header strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .comparison-reference strong { align-self: center; font-size: 20px; }
+  .comparison-pairs { margin: 0; }
+  .comparison-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding: 24px 0; border-bottom: 1px solid var(--border); }
+  .comparison-pair dt { grid-column: 1 / -1; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+  .comparison-pair dd { position: relative; margin: 0; min-width: 0; padding: 14px 12px; background: var(--raised); border-radius: 8px; overflow-wrap: anywhere; }
+  .comparison-pair dd:last-child { background: var(--surface); }
+  .comparison-pair dd span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .comparison-pair dd strong { display: block; font-size: 17px; font-weight: 500; line-height: 1.5; }
+}
