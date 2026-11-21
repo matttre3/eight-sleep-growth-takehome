@@ -1,72 +1,44 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { pricing, profiles } from '../content'
-import products from '../../../products.json'
+import { catalog, findProduct, formatMoney } from '../lib/catalog'
+import { useCart } from '../components/CartProvider'
 
 type Props = { selectedProfile: string | null }
 
 export function Pricing({ selectedProfile }: Props) {
   const [tier, setTier] = useState<string | null>(null)
   const [size, setSize] = useState<string | null>(null)
-  const [added, setAdded] = useState(false)
-
-  const recommended = selectedProfile
-    ? profiles.cards.find((c) => c.key === selectedProfile)?.tier
-    : null
-  const profileLabel = selectedProfile
-    ? profiles.cards.find((c) => c.key === selectedProfile)?.label
-    : null
-
-  // TODO: look up the row in products.prices for the chosen tier + size and show
-  // price and compareAt. Right now it always says the same thing.
-  const price = null as null | { price: number; compareAt: number }
-
-  const ready = Boolean(tier && size)
+  const [error, setError] = useState('')
+  const cart = useCart()
+  const profile = profiles.cards.find((item) => item.key === selectedProfile)
+  useEffect(() => { if (profile) setTier(profile.tier) }, [profile])
+  const product = findProduct(tier, size)
 
   return (
-    <section className="section" id="pricing">
+    <section className="section configurator" id="pricing" aria-labelledby="pricing-heading">
       <div className="wrap">
-        <h2>{pricing.heading}</h2>
-        <p className="lede">{pricing.subhead}</p>
-        {profileLabel && <p className="rec">Recommended for {profileLabel}</p>}
-
-        <div className="tiers">
-          {pricing.tiers.map((t) => (
-            <button
-              key={t.key}
-              className={`tier ${t.key === tier ? 'is-selected' : ''} ${t.key === recommended ? 'is-rec' : ''}`}
-              onClick={() => setTier(t.key)}
-            >
-              <h3>{t.name}</h3>
-              <p>{t.blurb}</p>
-            </button>
-          ))}
+        <h2 id="pricing-heading">{pricing.heading}</h2>
+        <p className="lede">Choose your Drift and size. Every configuration requires an annual Autopilot membership.</p>
+        {profile && <p className="rec">Recommended for {profile.label}</p>}
+        <fieldset className="configurator-group"><legend>Choose your Drift</legend><div className="tiers">
+          {pricing.tiers.map((item) => <label key={item.key} className={`tier ${item.key === tier ? 'is-selected' : ''}`}>
+            <input className="sr-only" name="drift-tier" type="radio" value={item.key} checked={tier === item.key} onChange={() => { setTier(item.key); setError('') }} />
+            {profile?.tier === item.key && <span className="tier-recommendation">Recommended</span>}
+            <span className="tier-title">{item.name}</span><span className="tier-blurb">{item.blurb}</span>
+          </label>)}
+        </div></fieldset>
+        <fieldset className="configurator-group"><legend>Choose your size</legend><div className="sizes">
+          {pricing.sizes.map((item) => <label key={item} className={`size ${item === size ? 'is-selected' : ''}`}><input className="sr-only" type="radio" name="drift-size" value={item} checked={size === item} onChange={() => { setSize(item); setError('') }} /><span>{item}</span></label>)}
+        </div></fieldset>
+        <div className="configurator-summary" aria-live="polite" aria-atomic="true">
+          {product ? <>
+            <div className="price-row"><span className="price">{formatMoney(product.price)}</span><s className="compare-at"><span className="sr-only">Previous product price </span>{formatMoney(product.compareAt)}</s></div>
+            <dl className="pricing-breakdown"><div><dt>Required Autopilot · first year</dt><dd>{formatMoney(catalog.membership.price)}</dd></div><div className="pricing-total"><dt>First-year total</dt><dd>{formatMoney(product.price + catalog.membership.price)}</dd></div></dl>
+            <p className="membership">Product + first year of Autopilot. Membership renews at {formatMoney(catalog.membership.price)}/year.</p>
+          </> : <p className="configurator-placeholder">Choose a Drift and a size to see your price and first-year total.</p>}
         </div>
-
-        <div className="sizes">
-          {pricing.sizes.map((s) => (
-            <button
-              key={s}
-              className={`size ${s === size ? 'is-selected' : ''}`}
-              onClick={() => setSize(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
-        <div className="price-row">
-          <span className="price">{price ? `$${(price.price / 100).toFixed(0)}` : '—'}</span>
-          <span className="membership">{pricing.membershipLine}</span>
-        </div>
-
-        <button
-          className="btn btn-primary btn-lg"
-          disabled={!ready}
-          onClick={() => setAdded(true)}
-        >
-          {ready ? pricing.cta : pricing.ctaDisabled}
-        </button>
-        {added && <p className="confirmed">{pricing.confirmed}</p>}
+        <button className="btn btn-primary btn-lg" type="button" disabled={!product} onClick={() => { if (product && !cart.add(product.sku)) setError('You have reached the maximum quantity for this configuration.') }}> {product ? pricing.cta : pricing.ctaDisabled}</button>
+        {error && <p role="alert">{error}</p>}
       </div>
     </section>
   )

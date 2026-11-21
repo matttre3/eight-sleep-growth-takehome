@@ -153,7 +153,24 @@ export const footer = {
     heading: 'Sleep tips, once a month',
     placeholder: 'you@example.com',
     cta: 'Sign up',
+    formLabel: 'Sign up for monthly sleep tips',
+    notice: 'Sign up for monthly sleep tips from Seven Sleep.',
   },
   copyright: '© 2026 Seven Sleep. Not a real company.',
   links: ['Support', 'Returns', 'Privacy', 'Careers'],
+}
+
+export const emailCapture = {
+  earlyHeading: 'Get to know the Drift.',
+  heading: 'Still considering the Drift?',
+  subhead: 'Get product updates and a closer look at how the Drift works.',
+  formLabel: 'Sign up for Drift product updates',
+  label: 'Email address',
+  placeholder: 'you@example.com',
+  cta: 'Keep me updated',
+  pending: 'Signing up…',
+  notice: 'Sign up for product updates from Seven Sleep.',
+  success: "You're on the list.",
+  alreadySubscribed: "You're already on the list.",
+  error: "We couldn't save your signup. Please try again.",
 }
