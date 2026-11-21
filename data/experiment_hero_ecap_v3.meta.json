@@ -1,0 +1,31 @@
+{
+  "experiment": "hero_ecap_v3",
+  "owner": "growth-web",
+  "hypothesis": "Putting the email capture in the hero, above the fold, will lift email capture rate.",
+  "control": {
+    "key": "control",
+    "description": "email capture stays where it is, in the footer"
+  },
+  "variant": {
+    "key": "variant",
+    "description": "email capture moved into the hero, above the fold, with a 10% first-order offer"
+  },
+  "intended_split": {
+    "control": 0.5,
+    "variant": 0.5
+  },
+  "assignment": "deterministic hash of anon_id, client-side, flicker-guarded",
+  "primary_metric": "email capture rate per exposed user",
+  "guardrail_metrics": [
+    "bounce rate",
+    "add-to-cart rate",
+    "revenue per exposed user"
+  ],
+  "started_at": "2026-07-18T00:00:00Z",
+  "ended_at": "2026-08-08T00:00:00Z",
+  "planned_runtime_days": 21,
+  "mde_relative": 0.05,
+  "power": 0.8,
+  "alpha": 0.05,
+  "notes": "Shipped a fix to the flicker guard on 2026-07-24. No other changes during the run."
+}

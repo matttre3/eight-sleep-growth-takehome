@@ -1,0 +1,20 @@
+{
+  "_note": "Seven Sleep and the Drift are fictional. These prices exist only for this exercise.",
+  "currency": "USD",
+  "tiers": [
+    { "key": "cover", "name": "Drift Cover", "blurb": "Temperature and tracking. Goes on the mattress you already own." },
+    { "key": "pro",   "name": "Drift Pro",   "blurb": "Adds the adjustable base, elevation, and sound." }
+  ],
+  "sizes": ["Full", "Queen", "King", "Cal King"],
+  "prices": [
+    { "sku": "DRIFT-COVER-FULL",    "tier": "cover", "size": "Full",     "price": 189900, "compareAt": 209900 },
+    { "sku": "DRIFT-COVER-QUEEN",   "tier": "cover", "size": "Queen",    "price": 199900, "compareAt": 219900 },
+    { "sku": "DRIFT-COVER-KING",    "tier": "cover", "size": "King",     "price": 219900, "compareAt": 239900 },
+    { "sku": "DRIFT-COVER-CALKING", "tier": "cover", "size": "Cal King", "price": 219900, "compareAt": 239900 },
+    { "sku": "DRIFT-PRO-FULL",      "tier": "pro",   "size": "Full",     "price": 339900, "compareAt": 369900 },
+    { "sku": "DRIFT-PRO-QUEEN",     "tier": "pro",   "size": "Queen",    "price": 359900, "compareAt": 389900 },
+    { "sku": "DRIFT-PRO-KING",      "tier": "pro",   "size": "King",     "price": 389900, "compareAt": 419900 },
+    { "sku": "DRIFT-PRO-CALKING",   "tier": "pro",   "size": "Cal King", "price": 389900, "compareAt": 419900 }
+  ],
+  "membership": { "sku": "AUTOPILOT-YR", "name": "Autopilot", "price": 17900, "interval": "year", "required": true }
+}
