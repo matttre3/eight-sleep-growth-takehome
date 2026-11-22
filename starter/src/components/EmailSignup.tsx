@@ -20,6 +20,8 @@ export function EmailSignup({ placement, subscribed, onSubscribed }: Props) {
     if (pending.current) return
     pending.current = true
     setStatus('pending')
+    // A user submit is also evidence of using the form, even before one second.
+    // This exception applies to form views, never to experiment_exposure.
     void trackExposure('email_form_view', { placement })
     void track('email_submit', { placement })
     const controller = new AbortController()

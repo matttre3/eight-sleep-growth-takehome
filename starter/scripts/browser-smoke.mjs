@@ -49,6 +49,18 @@ try {
  if (!await evaluate(() => window.__smoke.events.filter(event => event.event === 'page_view').length === 1)) throw Error('Duplicate page view')
  if (!await evaluate(() => window.__smoke.events.find(event => event.event === 'page_view').attribution.campaign === 'Smoke test')) throw Error('Incomplete attribution')
  if (!await evaluate(() => !window.__smoke.events.some(event => event.event === 'email_form_view'))) throw Error('Off-screen form exposure')
+ await evaluate(() => document.querySelector('.comparison-mobile [role="combobox"]').click())
+ await wait('Comparison options missing', () => document.querySelectorAll('.comparison-mobile [role="option"]').length === 2)
+ await evaluate(() => document.querySelectorAll('.comparison-mobile [role="option"]')[1].click())
+ await wait('Comparison selection did not update', () => document.querySelector('.comparison-mobile .ui-select-value').textContent === 'Smart mattress')
+ if (!await evaluate(async () => {
+  const { comparison } = await import('/src/content.ts')
+  const pairs = [...document.querySelectorAll('.comparison-pair')]
+  return document.querySelector('.comparison-reference strong').textContent === 'Drift Pro' && pairs.length === 8 && pairs.every((pair,index) => {
+   const values = [...pair.querySelectorAll('dd strong')].map(node=>node.textContent)
+   return values[0]===comparison.rows[index].values[0] && values[1]===comparison.rows[index].values[2]
+  }) && [...document.querySelectorAll('.comparison-table tbody tr')].every((tr,index)=>[...tr.querySelectorAll('td')].every((td,product)=>td.textContent===comparison.rows[index].values[product]))
+ })) throw Error('Comparison values or fixed reference changed')
  await evaluate(() => { history.replaceState({}, '', '/'); window.__smoke.visible = true; document.dispatchEvent(new Event('visibilitychange')); document.querySelectorAll('.tab')[1].click(); document.querySelector('.card').click(); document.querySelector('.email-signup').scrollIntoView({ behavior: 'instant', block: 'center' }) })
  await wait('Form exposure missing', () => window.__smoke.events.some(event => event.event === 'email_form_view'), 4000)
  await wait('Interaction missing', () => window.__smoke.events.some(event => event.event === 'profile_interaction'))
@@ -64,6 +76,39 @@ try {
  await wait('Actual reassurance exposure missing', () => window.__smoke.events.some(event => event.event === 'experiment_exposure'))
  const enrollmentId = await evaluate(() => window.__smoke.events.find(event => event.event === 'experiment_eligible').event_id)
  if (!await evaluate(() => window.__smoke.events.filter(event => event.event === 'experiment_exposure').length === 1)) throw Error('Duplicate experiment exposure')
+ // Reproduce the tall-element threshold gap in a real layout, then a short viewport.
+ await evaluate(async () => {
+  const { observeQualifiedView } = await import('/src/lib/qualifiedView.ts')
+  const element = document.createElement('div'); element.style.cssText = 'height:3000px;width:300px;margin:0 24px'; document.body.append(element)
+  window.__smoke.geometry = { element, count: 0 }
+  window.__smoke.geometry.stop = observeQualifiedView(element, () => { window.__smoke.geometry.count++ })
+  window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - 470, behavior: 'instant' })
+ })
+ await new Promise(resolve => setTimeout(resolve, 1100))
+ if (!await evaluate(() => window.__smoke.geometry.count === 0)) throw Error('Tall section qualified before enough was visible')
+ await evaluate(() => window.scrollBy({ top: 50, behavior: 'instant' }))
+ await wait('Tall section missed qualification between fixed observer thresholds', () => window.__smoke.geometry.count === 1)
+ await evaluate(async () => {
+  const fixture = window.__smoke.geometry; fixture.stop(); fixture.element.style.height = '900px'; fixture.count = 0
+  fixture.stop = (await import('/src/lib/qualifiedView.ts')).observeQualifiedView(fixture.element, () => { fixture.count++ }, 1)
+  window.scrollTo({ top: window.scrollY + fixture.element.getBoundingClientRect().top - 65, behavior: 'instant' })
+ })
+ await new Promise(resolve => setTimeout(resolve, 1100))
+ if (!await evaluate(() => window.__smoke.geometry.count === 0)) throw Error('Partial tall treatment counted as complete exposure')
+ await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 1100, deviceScaleFactor: 1, mobile: false })
+ await wait('Resize did not requalify the now fully visible treatment', () => window.__smoke.geometry.count === 1)
+ await evaluate(async () => {
+  const fixture = window.__smoke.geometry; fixture.stop(); fixture.count = 0
+  fixture.stop = (await import('/src/lib/qualifiedView.ts')).observeQualifiedView(fixture.element, () => { fixture.count++ }, 1)
+  document.querySelector('.nav-cart').click()
+ })
+ await wait('Cart dialog did not open', () => document.querySelector('.cart-panel').open)
+ await new Promise(resolve => setTimeout(resolve, 1100))
+ if (!await evaluate(() => window.__smoke.geometry.count === 0)) throw Error('Modal-covered content counted as exposure')
+ await evaluate(() => document.querySelector('.cart-close').click())
+ await wait('Closing modal did not requalify visible content', () => window.__smoke.geometry.count === 1)
+ await evaluate(() => { window.__smoke.geometry.stop(); window.__smoke.geometry.element.remove() })
+ await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false })
  // Optional artifacts are from an isolated mocked browser, never the user's cart.
  if (process.env.SCREENSHOT_DIR) {
   mkdirSync(process.env.SCREENSHOT_DIR, { recursive: true })
@@ -95,7 +140,7 @@ try {
  await call('Page.navigate',{url:base})
  await wait('Blocked-storage fallback did not boot',()=>window.__smoke?.events.some(event=>event.event==='page_view'))
  if (!await evaluate(()=>!document.querySelector('.purchase-reassurance') && !window.__smoke.events.some(event=>event.event.startsWith('experiment_')))) throw Error('Unstable identity entered the experiment')
- console.log('PASS browser regression: page view, attribution, qualified views, scroll, privacy, retry, experiment assignment/reload, off-screen exclusion, real exposure, isolated preview and blocked-storage control. Collector responses were mocked; no contacts were submitted.')
+ console.log('PASS browser regression: comparison values/selector/fixed reference, page view, attribution, qualified views including tall sections/short viewports/resize/modal occlusion, scroll, privacy, retry, experiment assignment/reload, off-screen exclusion, real exposure, isolated preview and blocked-storage control. Collector responses were mocked; no contacts were submitted.')
  await send('Target.closeTarget', { targetId })
 } finally {
  socket?.close(); child.kill('SIGKILL')
