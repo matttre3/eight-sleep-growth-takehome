@@ -24,6 +24,11 @@ export const trust = [
   { title: 'HSA/FSA eligible', body: "Most plans cover it. We'll generate the paperwork." },
 ]
 
+export const purchaseReassurance = [
+  { ...trust[0], title: '60-night home trial' },
+  trust[1],
+]
+
 export const features = {
   heading: 'Three things your mattress has never done',
   tabs: [

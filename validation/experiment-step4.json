@@ -11,7 +11,6 @@
     1440
   ],
   "horizontal_overflow": false,
-  "supplied_copy_reused": true,
   "membership_and_totals_preserved": true,
   "browser_regression": {
     "environment": "Isolated Chrome under Node 24; collector mocked before app boot; no contacts submitted",
@@ -36,5 +35,7 @@
     "Email safety margin is a proposed business assumption, not an Eight Sleep requirement.",
     "No customer traffic or measured uplift."
   ],
-  "reassurance_position": "Above Add to cart, after membership disclosure"
+  "reassurance_position": "Above Add to cart, after membership disclosure",
+  "supplied_conditions_and_body_copy_reused": true,
+  "trial_heading": "60-night home trial"
 }
