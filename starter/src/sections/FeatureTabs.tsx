@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { useState } from 'react'
 import { features } from '../content'
 
@@ -16,7 +17,7 @@ export function FeatureTabs() {
               role="tab"
               aria-selected={t.key === active}
               className={`tab ${t.key === active ? 'is-active' : ''}`}
-              onClick={() => setActive(t.key)}
+              onClick={() => { if (t.key !== active) { setActive(t.key); void track('feature_change', { feature: t.key }) } }}
             >
               {t.label}
             </button>

@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { hero } from '../content'
 
 export function Hero() {
@@ -8,7 +9,7 @@ export function Hero() {
         <p className="eyebrow">{hero.eyebrow}</p>
         <h1>{hero.headline}</h1>
         <p className="lede">{hero.subhead}</p>
-        <a className="btn btn-primary btn-lg" href="#pricing">{hero.cta}</a>
+        <a className="btn btn-primary btn-lg" href="#pricing" onClick={() => { void track('cta_click', { placement: 'hero' }) }}>{hero.cta}</a>
       </div>
     </section>
   )

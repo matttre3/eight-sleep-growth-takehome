@@ -1,6 +1,7 @@
+import { useExposure } from '../lib/useExposure'
 import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getVisitorContext } from '../lib/analytics'
+import { getVisitorContext, track, trackExposure } from '../lib/analytics'
 import { emailCapture } from '../content'
 
 type Props = { placement: 'after_features' | 'after_pricing'; subscribed: boolean; onSubscribed: () => void }
@@ -8,6 +9,8 @@ type Props = { placement: 'after_features' | 'after_pricing'; subscribed: boolea
 export function EmailSignup({ placement, subscribed, onSubscribed }: Props) {
   const id = useId()
   const pending = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  useExposure(formRef, 'email_form_view', placement, !subscribed)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error'>('idle')
   const [alreadySubscribed, setAlreadySubscribed] = useState(false)
@@ -17,6 +20,8 @@ export function EmailSignup({ placement, subscribed, onSubscribed }: Props) {
     if (pending.current) return
     pending.current = true
     setStatus('pending')
+    void trackExposure('email_form_view', { placement })
+    void track('email_submit', { placement })
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 10000)
     try {
@@ -26,14 +31,14 @@ export function EmailSignup({ placement, subscribed, onSubscribed }: Props) {
         signal: controller.signal,
         body: JSON.stringify({ email: email.trim(), ...context, placement, consent: true }),
       })
-      if (!response.ok) throw new Error('Subscription failed')
+      if (!response.ok) throw new Error('server')
       const result = await response.json()
-      if (!result.ok) throw new Error('Subscription failed')
+      if (!result.ok) throw new Error('server')
       setAlreadySubscribed(result.already_subscribed === true)
       setStatus('success')
       setEmail('')
       onSubscribed()
-    } catch { setStatus('error') }
+    } catch (error) { setStatus('error'); void track('email_error', { placement, reason: error instanceof Error && error.message === 'server' ? 'server' : 'network' }) }
     finally { window.clearTimeout(timeout); pending.current = false }
   }
 
@@ -45,7 +50,7 @@ export function EmailSignup({ placement, subscribed, onSubscribed }: Props) {
   )
 
   return (
-    <form className="email-signup" onSubmit={submit} aria-label={emailCapture.formLabel} aria-busy={status === 'pending'}>
+    <form ref={formRef} className="email-signup" onSubmit={submit} aria-label={emailCapture.formLabel} aria-busy={status === 'pending'}>
       <label htmlFor={`${id}-email`}>{emailCapture.label}</label>
       <div className="email-signup-controls">
         <input

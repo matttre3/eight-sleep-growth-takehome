@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics'
 import { profiles } from '../content'
 
 type Props = {
@@ -17,7 +18,7 @@ export function ProfilePicker({ selected, onSelect }: Props) {
               key={c.key}
               className={`card ${c.key === selected ? 'is-selected' : ''}`}
               aria-pressed={c.key === selected}
-              onClick={() => onSelect(c.key === selected ? null : c.key)}
+              onClick={() => { const clear = c.key === selected; onSelect(clear ? null : c.key); void track('profile_interaction', { action: clear ? 'clear' : 'select' }) }}
             >
               <h3>{c.label}</h3>
               <p>{c.body}</p>
