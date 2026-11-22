@@ -78,7 +78,7 @@ The report script reproduces both approximations. It has no continuity correctio
 From `starter`:
 
 ```sh
-npm test -- --maxWorkers=2 --minWorkers=1
+npm test -- --maxWorkers=2
 npm run build
 npm run report:experiment
 npm run report:experiment -- --from 2026-08-01 --to 2026-08-15 --now 2026-08-22T00:00:00Z --input /absolute/path/events.jsonl

@@ -18,7 +18,7 @@ The coordinator checked the final README against all four required answers and t
 
 ## Checks executed
 
-- `npm test -- --maxWorkers=2 --minWorkers=1`: **71 tests passed in 14 files** in the final combined suite.
+- `npm test -- --maxWorkers=2`: **71 tests passed in 14 files** in the final combined suite.
 - `npm run build`: TypeScript and Vite production build passed.
 - `npm run test:browser`: isolated Chrome / Node 24 regression passed. Checks comparison values/selector/reference; one page view; complete/persistent attribution; foreground form views; scroll; profile minimization; timeout/retry; assignment and enrollment stability on reload; no offscreen/background exposure; tall sections, short viewport, resize and modal occlusion; isolated development previews; blocked-storage control. Collector responses are mocked and no contacts are submitted.
 - `npm run report:demo` and `npm run report:experiment:demo`: ran successfully with explicitly synthetic inputs, not customer results.
@@ -33,3 +33,10 @@ The new GitHub Actions workflow runs `npm ci`, the unit suite and build; CI stat
 No customer experiment or measured conversion gain for our UI; no real email delivery or checkout. No physical device, screen-reader, load or production-transaction testing. JSONL/single-process persistence, client clocks, browser-only identity, storage/queue limits and business approval of the email tolerance remain explicit prototype limitations. The historical export lacks independent assignment logs and known uniform outcome follow-up; no local code change can supply those missing facts.
 
 Private study PDF/EPUB and their source files are outside this Git repository. Event/contact/diagnostic files are ignored. Submission is a private repository with original incremental history, not a squashed or newly fabricated sequence.
+
+
+## Dependency audit after clean installation
+
+The clean-checkout install exposed nine known development-tool advisories, including critical chains in the previous test runner. Updated Vite within major 6 to 6.4.6, concurrently within major 9 to 9.2.5, and Vitest to 4.1.12; updated source-map-js to 1.2.2. Vitest 4 removes the old minWorkers option, so executable documentation and CI use maxWorkers only. React and application UI are unchanged. The reviewer checked official compatibility and migration notes.
+
+The updated lockfile reports **zero known vulnerabilities** in npm audit at delivery. This is a registry advisory check, not a security certification. The 71 tests and build passed again with the updated tooling; final browser/clean-install evidence is included with the final checks.

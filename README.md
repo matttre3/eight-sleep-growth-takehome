@@ -15,7 +15,7 @@ npm run dev                 # page :5173, collector :8787
 In another terminal, from `starter`:
 
 ```sh
-npm test -- --maxWorkers=2 --minWorkers=1
+npm test -- --maxWorkers=2
 npm run build
 npm run test:browser         # dev server running; Chrome/Chromium installed
 npm run report:demo          # synthetic weekly metrics
@@ -32,7 +32,7 @@ The optional browser script uses a temporary profile and mocked collector respon
 
 The starter had two sources of `page_view`, email-derived identities that merged anonymous browsers then changed at signup, incomplete UTM parsing, sessions without useful expiry, no engagement/scroll/form denominators, fragile event delivery, and permissive validation. The final audit also found fixed observer thresholds that missed tall-section views and partial treatments counted as complete exposure.
 
-One bootstrap, independent persistent UUIDs, a shared field whitelist, entry attribution, inactivity sessions, continuous foreground qualification and a durable idempotent outbox replace those paths. Tests now freeze assignment outputs, exercise encoded/duplicate/blank UTMs, interrupted views, timeout/retry and mature-cohort reports. Browser regression covers tall sections, resize, modal occlusion and responsive comparison. CI runs the essential tests/build so these failures are easier to catch before interpreting a metric. [Details and original evidence](POINT-3.md); runnable checks above and `npm run report:weekly`.
+One bootstrap, independent persistent UUIDs, a shared field whitelist, entry attribution, inactivity sessions, continuous foreground qualification and a durable idempotent outbox replace those paths. Tests now freeze assignment outputs, exercise encoded/duplicate/blank UTMs, interrupted views, timeout/retry and mature-cohort reports. Browser regression covers tall sections, resize, modal occlusion and responsive comparison. CI runs the essential tests/build so these failures are easier to catch before interpreting a metric. A clean-install dependency audit also led to patched Vite 6, concurrently 9 and Vitest 4 tooling; the lockfile is committed. [Details and original evidence](POINT-3.md); runnable checks above and `npm run report:weekly`.
 
 ### 2. Five numbers for the weekly report
 

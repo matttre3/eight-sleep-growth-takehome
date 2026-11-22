@@ -84,7 +84,7 @@ Dalla cartella starter:
 
 ```sh
 npm run build
-npm test -- --maxWorkers=2 --minWorkers=1
+npm test -- --maxWorkers=2
 npm run report:conversions
 npm run dev
 ```

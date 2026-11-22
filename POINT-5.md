@@ -10,7 +10,7 @@ npm ci
 npm run report:hero
 # Save the full aggregate result, including all diagnostic slices:
 npm run report:hero -- --output ../validation/hero-ecap-v3.json
-npm test -- --maxWorkers=2 --minWorkers=1 scripts/hero-report.test.js scripts/statistics.test.js
+npm test -- --maxWorkers=2 scripts/hero-report.test.js scripts/statistics.test.js
 ```
 
 The script uses Node built-ins, the original gzip and metadata, and a fixed August 15 analysis date. It fails on malformed rows rather than dropping them. The saved result includes a source SHA-256 and all inputs. No new package or statistics service is needed.

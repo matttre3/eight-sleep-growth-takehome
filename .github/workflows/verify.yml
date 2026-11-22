@@ -20,5 +20,5 @@ jobs:
           cache: npm
           cache-dependency-path: starter/package-lock.json
       - run: npm ci
-      - run: npm test -- --maxWorkers=2 --minWorkers=1
+      - run: npm test -- --maxWorkers=2
       - run: npm run build
