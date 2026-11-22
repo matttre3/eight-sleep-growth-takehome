@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CartProvider } from './components/CartProvider'
 import { CartPanel } from './components/CartPanel'
 import { Nav } from './sections/Nav'
@@ -16,7 +16,7 @@ import { Pricing } from './sections/Pricing'
 import { EmailCapture } from './sections/EmailCapture'
 import { ClosingCta } from './sections/ClosingCta'
 import { Footer } from './sections/Footer'
-import { trackPageView } from './lib/analytics'
+import { startPageMeasurement } from './lib/analytics'
 
 export default function App() {
   const [profile, setProfile] = useState<string | null>(null)
@@ -28,12 +28,7 @@ export default function App() {
     try { localStorage.setItem('ss_product_updates_subscribed', 'yes') } catch { /* Keep the confirmation for this page visit. */ }
   }
 
-  const viewed = useRef(false)
-  useEffect(() => {
-    if (viewed.current) return
-    viewed.current = true
-    trackPageView()
-  }, [])
+  useEffect(() => startPageMeasurement(), [])
 
   return (
     <CartProvider>
