@@ -3,9 +3,13 @@ import { createSessionManager } from './session'
 import { createTransport, OUTBOX_PREFIX } from './transport'
 import { ENGAGEMENT_MS, MEANINGFUL_EVENTS, SCROLL_STEPS, sanitizeEvent } from '../../shared/measurement.mjs'
 import type { Attribution, Envelope, EventName } from '../../shared/measurement.mjs'
-import { getVariant, PRICING_EXPERIMENT } from './experiment'
+import { EXPERIMENT_ENABLED, getVariant, PRICING_EXPERIMENT, previewVariant } from './experiment'
 
 export type Context = { schema_version: 2; anon_id: string; session_id: string; attribution: Attribution }
+const previewContext: Context | null = previewVariant(location.search, import.meta.env.DEV) ? {
+  schema_version: 2, anon_id: crypto.randomUUID(), session_id: crypto.randomUUID(),
+  attribution: { source: 'preview', medium: 'none', channel: 'other' },
+} : null
 const diagnostics: Record<string, number> = {}
 function diagnose(reason: string) {
   diagnostics[reason] = (diagnostics[reason] ?? 0) + 1
@@ -28,6 +32,8 @@ function envelope(context: Context, event: EventName, props: Record<string, unkn
   return { ...context, event_id: eventId, event, ts: new Date().toISOString(), path: '/', props }
 }
 export async function getVisitorContext(): Promise<Context> {
+  // Even a locally submitted preview form cannot join a real experiment visitor.
+  if (previewContext) return previewContext
   return locked(() => {
     const { session, isNew } = sessions.current(document.visibilityState === 'visible' && document.hasFocus())
     const context: Context = { schema_version: 2, anon_id: identity(), session_id: session.id, attribution: session.attribution }
@@ -45,6 +51,7 @@ export function getExperimentVisitor() {
 }
 const experimentRecorded = new Set<string>()
 export async function trackExperiment(event: 'experiment_eligible' | 'experiment_exposure') {
+  if (!EXPERIMENT_ENABLED || previewContext) return
   const visitor = getExperimentVisitor()
   if (!visitor.persistent || experimentRecorded.has(event)) return
   experimentRecorded.add(event)
@@ -61,6 +68,7 @@ async function stableId(sessionId: string, key: string) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 export async function track(event: Exclude<EventName, 'email_capture' | 'session_start' | 'page_view' | 'session_progress'>, props: Record<string, unknown> = {}): Promise<void> {
+  if (previewContext) return
   const context = await getVisitorContext()
   const body = envelope(context, event, props)
   const checked = sanitizeEvent(body)
@@ -72,12 +80,14 @@ export async function track(event: Exclude<EventName, 'email_capture' | 'session
   }
 }
 export async function trackExposure(event: 'email_form_view' | 'pricing_view', props: Record<string, unknown> = {}) {
+  if (previewContext) return
   const context = await getVisitorContext()
   transport.enqueue(envelope(context, event, props, await stableId(context.session_id, `${event}:${props.placement ?? ''}`)))
 }
 export function getAnalyticsDiagnostics() { return { counts: { ...diagnostics }, queued: transport.pending().length, persistent: !!storage && !diagnostics.storage_unavailable } }
 
 export function startPageMeasurement() {
+  if (previewContext) return () => {}
   let stopped = false, context: Context | undefined, pageId = pageViewId, activeMs = 0, maxScroll = 0, sequence = 0, engaged = false
   let last = performance.now(), foreground = document.visibilityState === 'visible' && document.hasFocus(), lastProgress = 0, lastReported = ''
   const emitted = new Set<number>()
