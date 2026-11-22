@@ -2,8 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { getVariant, PRICING_EXPERIMENT, previewVariant } from './experiment'
 import { sanitizeEvent } from '../../shared/measurement.mjs'
 
-const id = '11111111-1111-4111-8111-111111111111'
+const id = 'abcdefab-cdef-4abc-8def-abcdefabcdef'
 describe('visitor experiment assignment', () => {
+  it('freezes known outputs so an accidental deterministic rebucketing is caught', () => {
+    const vectors = [
+      ['11111111-1111-4111-8111-111111111111', 'control', 'control'],
+      ['44444444-1111-4111-8111-111111111111', 'variant', 'variant'],
+      ['abcdefab-cdef-4abc-8def-abcdefabcdef', 'control', 'control'],
+      ['deadbeef-1234-4abc-9def-0123456789ab', 'variant', 'control'],
+    ]
+    for (const [visitor, pricing, future] of vectors) {
+      expect(getVariant(PRICING_EXPERIMENT, visitor)).toBe(pricing)
+      expect(getVariant(PRICING_EXPERIMENT, visitor.toUpperCase())).toBe(pricing)
+      expect(getVariant('future_test_v2', visitor)).toBe(future)
+    }
+  })
   it('is stable across calls, reload-equivalent imports, case and sessions', async () => {
     const expected = getVariant(PRICING_EXPERIMENT, id)
     const fresh = await import('../../shared/experiment.mjs')

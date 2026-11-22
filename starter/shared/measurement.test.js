@@ -15,6 +15,15 @@ describe('shared measurement contract',()=>{
  it('rejects personal-address, URL and control-character campaign tokens',()=>{
   expect(safeToken('private@example.test')).toBeUndefined();expect(safeToken('https://example.test/a')).toBeUndefined();expect(safeToken('a\u200bb')).toBeUndefined()
  })
+ it('makes duplicate-key policy explicit: last normalized value wins, including blank',()=>{
+  expect(parseAttribution('?utm_source=google&UTM_SOURCE=meta&utm_medium=paid_social')).toMatchObject({source:'meta',medium:'paid_social',channel:'paid_social'})
+  expect(parseAttribution('?utm_source=meta&UTM_SOURCE=&utm_medium=paid_social')).toMatchObject({source:'unknown',medium:'paid_social',channel:'paid_social'})
+  expect(parseAttribution('?utm_source=meta&utm_campaign=First&UTM_CAMPAIGN=')).not.toHaveProperty('campaign')
+ })
+ it('distinguishes encoded literal plus from space and filters before fallback',()=>{
+  expect(parseAttribution('?utm_source=meta&utm_medium=paid_social&utm_campaign=A%2BB+C').campaign).toBe('A+B C')
+  expect(parseAttribution('?utm_source=person%40example.test&utm_medium=https%3A%2F%2Fprivate.test', 'https://www.google.com/search?q=secret', 'https://seven.test')).toEqual({source:'google.com',medium:'organic',channel:'organic_search',referrer_domain:'google.com'})
+ })
  it('rejects arrays as IDs and future clocks while allowing delayed historical events',()=>{
   expect(sanitizeEvent({...base,anon_id:[id]}).error).toBe('invalid_id')
   expect(sanitizeEvent({...base,ts:'2100-01-01T00:00:00Z'}).error).toBe('invalid_timestamp')
