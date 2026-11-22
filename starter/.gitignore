@@ -2,3 +2,4 @@ node_modules
 dist
 events.jsonl
 subscribers.jsonl
+analytics-diagnostics.jsonl

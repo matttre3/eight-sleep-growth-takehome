@@ -1,6 +1,8 @@
 // Event collector. Appends one JSON object per line to events.jsonl.
 // Validates and deduplicates the point 2 conversion events.
 
+import { diagnostic } from './jsonl.mjs'
+import { sanitizeEvent } from '../shared/measurement.mjs'
 import { createServer } from 'node:http'
 import { createSubscriptionStore, validateSubscription } from './subscriptions.mjs'
 import { createEventStore, validateEvent } from './events.mjs'
@@ -37,6 +39,7 @@ const server = createServer(async (req, res) => {
       const result = await subscribe(input)
       return res.writeHead(200).end(JSON.stringify(result))
     } catch {
+      await diagnostic(root, 'subscription_storage_failure')
       return res.writeHead(503).end(JSON.stringify({ ok: false }))
     }
   }
@@ -51,11 +54,16 @@ const server = createServer(async (req, res) => {
         if (Buffer.byteLength(body) > 4096) return res.writeHead(413).end('{"ok":false}')
       }
       let event
-      try { event = validateEvent(JSON.parse(body)) } catch { return res.writeHead(400).end('{"ok":false}') }
-      if (!event) return res.writeHead(400).end('{"ok":false}')
+      try { event = validateEvent(JSON.parse(body)) } catch { await diagnostic(root, 'invalid_json'); return res.writeHead(400).end('{"ok":false}') }
+      if (!event) {
+        let reason = 'invalid_event'
+        try { reason = sanitizeEvent(JSON.parse(body)).error ?? reason } catch { reason = 'invalid_json' }
+        await diagnostic(root, reason)
+        return res.writeHead(400).end(JSON.stringify({ ok: false, reason }))
+      }
       await collect(event)
       return res.writeHead(200).end('{"ok":true}')
-    } catch { return res.writeHead(503).end('{"ok":false}') }
+    } catch { await diagnostic(root, 'event_storage_failure'); return res.writeHead(503).end('{"ok":false}') }
   }
 
   res.writeHead(404).end()

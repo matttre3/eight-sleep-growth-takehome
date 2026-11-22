@@ -16,7 +16,7 @@ describe('email subscription', () => {
     expect(validateSubscription({ ...input, consent: false })).toBeNull()
     expect(validateSubscription({ ...input, anon_id: '' })).toBeNull()
     expect(validateSubscription({ ...input, placement: 'unknown' })).toBeNull()
-    expect(validateSubscription({ ...input, email: ' Sleeper@example.test ', name: 'Unneeded' })).toEqual({ email: 'sleeper@example.test', anon_id: input.anon_id, session_id: input.session_id, placement: input.placement, subscription: 'product_updates' })
+    expect(validateSubscription({ ...input, email: ' Sleeper@example.test ', name: 'Unneeded' })).toEqual({ email: 'sleeper@example.test', anon_id: input.anon_id, session_id: input.session_id, placement: input.placement, subscription: 'product_updates', schema_version: 1, attribution: { source: 'unknown', medium: 'unknown', channel: 'unknown' } })
   })
   it('persists the contact separately, emits a PII-free event and deduplicates concurrent submissions', async () => {
     const dir = await directory()
@@ -78,6 +78,28 @@ describe('email subscription', () => {
     expect(events).toHaveLength(1)
     expect(events[0].props.placement).toBe('after_features')
     expect(await lines(join(dir, 'subscribers.jsonl'))).toHaveLength(1)
+  })
+
+  it('skips a corrupt log tail and safely appends a valid record', async () => {
+    const dir = await directory()
+    await writeFile(join(dir, 'events.jsonl'), '{broken tail')
+    await writeFile(join(dir, 'subscribers.jsonl'), '{broken tail')
+    const result = await createSubscriptionStore(dir)(validateSubscription(input))
+    expect(result.ok).toBe(true)
+    const events = (await readFile(join(dir, 'events.jsonl'), 'utf8')).trim().split('\n')
+    expect(JSON.parse(events.at(-1)).event).toBe('email_capture')
+    const health = await readFile(join(dir, 'analytics-diagnostics.jsonl'), 'utf8')
+    expect(health).toContain('corrupt_log_rows')
+    expect(health).not.toContain('sleeper@example.test')
+  })
+  it('can retry initialization after a temporary filesystem failure without restart', async () => {
+    const dir = await directory()
+    await rm(dir, { recursive: true })
+    await writeFile(dir, 'temporarily unavailable')
+    const subscribe = createSubscriptionStore(dir)
+    await expect(subscribe(validateSubscription(input))).rejects.toThrow()
+    await rm(dir)
+    expect((await subscribe(validateSubscription(input))).ok).toBe(true)
   })
 
 })
