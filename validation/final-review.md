@@ -40,3 +40,6 @@ Private study PDF/EPUB and their source files are outside this Git repository. E
 The clean-checkout install exposed nine known development-tool advisories, including critical chains in the previous test runner. Updated Vite within major 6 to 6.4.6, concurrently within major 9 to 9.2.5, and Vitest to 4.1.12; updated source-map-js to 1.2.2. Vitest 4 removes the old minWorkers option, so executable documentation and CI use maxWorkers only. React and application UI are unchanged. The reviewer checked official compatibility and migration notes.
 
 The updated lockfile reports **zero known vulnerabilities** in npm audit at delivery. This is a registry advisory check, not a security certification. The 71 tests and build passed again with the updated tooling; final browser/clean-install evidence is included with the final checks.
+
+
+A fresh local Git clone of the committed submission then passed npm ci with zero known advisories, all 71 tests on Vitest 4, and the Vite 6.4.6 build under Node 24.21.0. The updated dev server also passed the isolated browser regression and 320/390/1440px overflow/visual checks. [Machine-readable check summary](final-checks.json) records the checked code revision and separates local checks from the remote CI status.

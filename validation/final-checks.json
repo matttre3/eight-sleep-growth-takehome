@@ -1,0 +1,67 @@
+{
+  "checked_on": "2026-11-22",
+  "verified_code_revision": "6d5b2ba",
+  "environment": "macOS; Node 24.21.0; isolated Chrome",
+  "dependency_versions": {
+    "vite": "6.4.6",
+    "vitest": "4.1.12",
+    "concurrently": "9.2.5",
+    "source-map-js": "1.2.2"
+  },
+  "clean_checkout": {
+    "npm_ci": "passed",
+    "npm_audit_known_vulnerabilities": 0,
+    "unit_test_files": 14,
+    "unit_tests_passed": 71,
+    "production_build": "passed"
+  },
+  "browser": {
+    "result": "passed",
+    "isolated_profile": true,
+    "collector": "mocked",
+    "contacts_submitted": false,
+    "checks": [
+      "comparison selector and paired values",
+      "fixed Drift Pro reference",
+      "page-view uniqueness",
+      "entry attribution",
+      "scroll reach",
+      "profile data minimization",
+      "timeout and retry",
+      "assignment and enrollment reload stability",
+      "offscreen/background exclusion",
+      "tall-section qualification",
+      "whole treatment on short viewport",
+      "resize requalification",
+      "modal occlusion exclusion",
+      "development preview isolation",
+      "blocked-storage unmeasured control"
+    ],
+    "visual_widths_css_px": [
+      320,
+      390,
+      1440
+    ]
+  },
+  "historical_report": {
+    "source": "data/experiment_hero_ecap_v3.csv.gz",
+    "as_of": "2026-08-15T00:00:00Z",
+    "rows": 244455,
+    "decision": "HOLD",
+    "bootstrap_repetitions": 2000,
+    "bootstrap_seed": 20260815
+  },
+  "review": {
+    "independent_assignment_reviewers": 5,
+    "coordinating_reviewer": 1,
+    "material_open_blockers": 0
+  },
+  "scope_limits": [
+    "No customer experiment run",
+    "No physical-device or screen-reader test",
+    "No checkout/email delivery",
+    "No claim that local cart telemetry confirms server commerce state",
+    "No missing historical assignment logs invented"
+  ],
+  "github_ci": "Run status is shown on GitHub; this record certifies local checks only."
+}
