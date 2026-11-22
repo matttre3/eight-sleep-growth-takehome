@@ -11,7 +11,9 @@
     "report:conversions": "node scripts/conversion-report.mjs",
     "report:weekly": "node scripts/weekly-report.mjs",
     "report:demo": "node scripts/demo-weekly-report.mjs",
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "report:experiment": "node scripts/experiment-report.mjs",
+    "report:experiment:demo": "node scripts/demo-experiment-report.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
