@@ -1,13 +1,14 @@
+import { isUuid } from '../shared/measurement.mjs'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 
 export function conversionReport(rows, { now = new Date(), windowDays = 14 } = {}) {
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
   const visitors = new Map()
   const ids = new Set()
   for (const row of rows) {
-    if (!['page_view', 'email_capture', 'add_to_cart'].includes(row.event) || !uuid.test(row.anon_id ?? '') || !Number.isFinite(Date.parse(row.ts))) continue
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue
+    if (!['page_view', 'email_capture', 'add_to_cart'].includes(row.event) || !isUuid(row.anon_id) || (!Number.isFinite(Date.parse(row.ts)) || Date.parse(row.ts) > +now)) continue
     const id = row.event_id ?? (row.event === 'email_capture' ? row.props?.capture_id : null)
     if (id && ids.has(id)) continue
     if (id) ids.add(id)
