@@ -31,7 +31,7 @@ Events land in `starter/events.jsonl`. It is gitignored.
 
 ## Implemented scope
 
-React 18 and TypeScript on Vite, with a small Node server. Points 1, 2 and 3 are implemented:
+React 18 and TypeScript on Vite, with a small Node server. Points 1–4 are implemented:
 
 - Comparison section with the supplied copy; desktop overview and a sticky pairwise mobile comparison.
 - Configurator prices from products.json, including required annual membership and first-year totals.
@@ -39,7 +39,7 @@ React 18 and TypeScript on Vite, with a small Node server. Points 1, 2 and 3 are
 - Two secondary Drift product signup placements: after feature tabs and after pricing. The footer signup is removed. Both forms share confirmation state and deduplicate the same product-update subscription. Legacy sleep-tip contacts remain separate and are not converted into product-update consent.
 - Random persistent visitor identity, linked conversion events, durable client outbox and deduplicated event ingestion.
 
-The experiment implementation and hero_ecap_v3 decision remain for points 4–5. experiment.ts is still the supplied unfinished stub.
+The point 4 experiment repeats the supplied trial and shipping conditions beside the cart action, with stable browser assignment, qualified exposure and an intention-to-treat report. The historical hero_ecap_v3 decision remains point 5. No customer experiment has been launched.
 
 ## Validation and conversion report
 
@@ -74,7 +74,7 @@ The outbox has a five-second timeout, two workers, capped exponential retry with
 
 The log reader skips corrupt rows, isolates interrupted tails and allows initialization to retry after temporary failures. IDs are strings and UUIDs, and timestamps valid UTC ISO dates with five-minute future tolerance. Delayed past events remain valid. analytics-diagnostics.jsonl stores reason/count metadata and is gitignored.
 
-42 tests cover the contracts, sessions, queue, storage and reports. With npm run dev running, npm run test:browser optionally runs Chrome under Node 22+, using a temporary profile and mocked collector responses. Set CHROME_PATH for a nonstandard browser location. Real-collector integration evidence is in validation/analytics-step3.json. Physical devices and screen readers were not tested.
+53 tests cover the contracts, assignment, sessions, queue, storage and reports. With npm run dev running, npm run test:browser optionally runs Chrome under Node 22+, using a temporary profile and mocked collector responses. Set CHROME_PATH for a nonstandard browser location. Real-collector integration evidence for the analytics foundation is in validation/analytics-step3.json; experiment checks are in validation/experiment-step4.json. Physical devices and screen readers were not tested.
 
 ## Weekly five-number report
 
@@ -96,7 +96,25 @@ Engagement means ten focused visible seconds, a meaningful product interaction o
 
 The fifth number uses the selected week shifted back 14 days for complete follow-up. It is a chosen window, not the purchase lag in the brief. Denominators and cohort dates are explicit. Channels, form exposure denominators, funnel and data quality accompany the five numbers. File-wide validation counts are labeled separately from period-filtered server diagnostics. Legacy events are excluded instead of silently mixed with new session definitions.
 
-Different form audiences make these rates observational. Measure acquisition and the cart guardrail in a randomized experiment before claiming causal uplift. Point 4 remains pending.
+Different form audiences make these rates observational. The point 4 randomized experiment provides the measurement framework; the local implementation has no measured customer uplift.
+
+## Point 4 experiment
+
+Control keeps the current configurator. Variant repeats the original “60 nights at home” and “Free shipping both ways” conditions below Add to cart. Prices and cart behavior are identical. A salted deterministic hash gives a stable 50/50 browser assignment before first paint; unpersistable identities receive unmeasured control. Exposure requires the actual reassurance block (or control purchase button) to be completely visible for one focused second.
+
+The primary is confirmed add-to-cart within seven days per enrolled browser; product email capture is the guardrail. All enrolled visitors remain in the denominator, including those who never reach pricing, so treatment-dependent exposure cannot select the comparison population. New cohorts stay pending. The report includes intervals and SRM diagnostics, not an automatic winner.
+
+```sh
+# From starter
+npm run report:experiment
+npm run report:experiment:demo
+```
+
+Planning scenario: roughly 90,000 enrolled browsers for a +20% cart MDE and a proposed 0.5-percentage-point email safety margin, alpha 5% for the primary and power 80%. The supplied rates are per session, not seven-day browser rates, so this is a scenario to revalidate. At 61,000 new eligible browsers/week, allow two full enrollment weeks plus seven follow-up days; fewer new browsers require longer. [The full protocol](POINT-4.md) explains the business assumptions, stop conditions and limitations. Wrong totals or broken cart stop the run; SRM or missing telemetry pause interpretation; no repeated significance checks to choose an early winner.
+
+Development-only previews: `/?preview_pricing=control#pricing` and `/?preview_pricing=variant#pricing`. They do not emit client analytics; production ignores the override. To disable the test, set EXPERIMENT_ENABLED=false in starter/shared/experiment.mjs and rebuild. Freeze the key and split during a run.
+
+The boldest next test would move configuration after the profile picker, before the remaining proof. Start with a limited balanced rollout and protect email capture; use the existing experiment report's visitor denominator and sizing tools, rather than comparing only people who see a differently positioned configurator. That future UI is not built.
 
 ## `experiment_hero_ecap_v3.csv.gz`
 
@@ -119,4 +137,5 @@ Treat **2026-08-15** as today.
 - [Point 1 implementation](POINT-1.md).
 - [Point 2 completed checklist](POINT-2.md).
 - [Point 3 completed checklist](POINT-3.md).
+- [Point 4 experiment protocol and verification](POINT-4.md).
 - [Point 2 UX, conversion hypotheses and metrics explanation in Italian](POINT-2-DECISIONS.md).

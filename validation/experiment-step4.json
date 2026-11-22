@@ -1,0 +1,39 @@
+{
+  "recorded_on": "2026-11-22",
+  "experiment": "pricing_reassurance_v1",
+  "unit_tests": 53,
+  "test_files": 11,
+  "build": "passed",
+  "customer_results": false,
+  "visual_css_widths": [
+    320,
+    390,
+    1440
+  ],
+  "horizontal_overflow": false,
+  "supplied_copy_reused": true,
+  "membership_and_totals_preserved": true,
+  "browser_regression": {
+    "environment": "Isolated Chrome under Node 24; collector mocked before app boot; no contacts submitted",
+    "assignment_stable_on_reload": true,
+    "enrollment_id_stable_on_reload": true,
+    "background_and_offscreen_exposure_excluded": true,
+    "actual_foreground_reassurance_exposure": true,
+    "development_preview_analytics_isolated": true,
+    "blocked_storage_unmeasured_control": true
+  },
+  "analysis": {
+    "unit": "anonymous browser visitor",
+    "denominator": "all enrolled browsers",
+    "follow_up_days": 7,
+    "mature_and_pending_separate": true,
+    "srm_checks": true,
+    "causal_exposure_filter": false
+  },
+  "limitations": [
+    "No physical device or screen reader testing.",
+    "Sample size uses supplied session rates as hypothetical visitor rates.",
+    "Email safety margin is a proposed business assumption, not an Eight Sleep requirement.",
+    "No customer traffic or measured uplift."
+  ]
+}
