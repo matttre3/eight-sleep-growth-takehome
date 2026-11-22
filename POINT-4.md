@@ -7,6 +7,7 @@ Repeating the supplied home-trial and shipping conditions immediately above Add 
 - **Control:** the existing configurator and purchase action.
 - **Variant:** exactly the same configurator, with the first two entries of the supplied `trust` content repeated between the membership disclosure and the purchase button. No changed prices, defaults, membership disclosure, discounts or new promises.
 - Desktop places the two conditions side by side; mobile stacks them. No badges, new colors, animation or extra interactive steps.
+- A single subdued benefit strip groups the conditions, with neutral line icons and a thin internal separator. It uses existing surface, border and text tokens; no accent outline, gradients, hidden details or extra claims.
 - The purchase-area heading is clarified to “60-night home trial”, with the supplied full-refund explanation unchanged, alongside “Free shipping both ways” with the supplied 28-country qualification. The original trust bar keeps its supplied heading. This is not a claim of a free trial without payment.
 
 These facts already appear below the hero. The experiment tests their repetition at the purchase decision, not a change in the commercial offer.
