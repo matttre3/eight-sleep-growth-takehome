@@ -35,5 +35,6 @@
     "Sample size uses supplied session rates as hypothetical visitor rates.",
     "Email safety margin is a proposed business assumption, not an Eight Sleep requirement.",
     "No customer traffic or measured uplift."
-  ]
+  ],
+  "reassurance_position": "Above Add to cart, after membership disclosure"
 }

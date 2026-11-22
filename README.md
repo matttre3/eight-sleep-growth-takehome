@@ -100,7 +100,7 @@ Different form audiences make these rates observational. The point 4 randomized 
 
 ## Point 4 experiment
 
-Control keeps the current configurator. Variant repeats the original “60 nights at home” and “Free shipping both ways” conditions below Add to cart. Prices and cart behavior are identical. A salted deterministic hash gives a stable 50/50 browser assignment before first paint; unpersistable identities receive unmeasured control. Exposure requires the actual reassurance block (or control purchase button) to be completely visible for one focused second.
+Control keeps the current configurator. Variant repeats the original “60 nights at home” and “Free shipping both ways” conditions above Add to cart, after the membership disclosure. Prices and cart behavior are identical. A salted deterministic hash gives a stable 50/50 browser assignment before first paint; unpersistable identities receive unmeasured control. Exposure requires the actual reassurance block (or control purchase button) to be completely visible for one focused second.
 
 The primary is confirmed add-to-cart within seven days per enrolled browser; product email capture is the guardrail. All enrolled visitors remain in the denominator, including those who never reach pricing, so treatment-dependent exposure cannot select the comparison population. New cohorts stay pending. The report includes intervals and SRM diagnostics, not an automatic winner.
 

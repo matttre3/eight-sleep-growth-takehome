@@ -281,11 +281,11 @@ a { color: inherit; }
 }
 
 .email-capture-early { padding-bottom: 32px; }
-.purchase-reassurance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 800px; margin-top: 28px; }
+.purchase-reassurance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 800px; margin: 0 0 24px; }
 .purchase-reassurance-title { margin: 0 0 6px; font-size: 15px; font-weight: 500; }
 .purchase-reassurance-body { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 @media (max-width: 480px) {
-  .purchase-reassurance { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+  .purchase-reassurance { grid-template-columns: 1fr; gap: 16px; }
 }
 .email-signup-confirmed { padding: 12px 0; }
 .email-signup-confirmed p { margin: 0 0 6px; font-size: 18px; font-weight: 500; }

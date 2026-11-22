@@ -59,9 +59,9 @@ export function Pricing({ selectedProfile }: Props) {
             <p className="membership">Product + first year of Autopilot. Membership renews at {formatMoney(catalog.membership.price)}/year.</p>
           </> : <p className="configurator-placeholder">Choose a Drift and a size to see your price and first-year total.</p>}
         </div>
+        {experiment.variant === 'variant' && <PurchaseReassurance exposureRef={reassuranceRef} />}
         <button ref={buttonRef} className="btn btn-primary btn-lg" type="button" disabled={!product} onClick={() => { recordEligibility(); if (product && !cart.add(product.sku)) setError('You have reached the maximum quantity for this configuration.') }}> {product ? pricing.cta : pricing.ctaDisabled}</button>
         {error && <p role="alert">{error}</p>}
-        {experiment.variant === 'variant' && <PurchaseReassurance exposureRef={reassuranceRef} />}
       </div>
     </section>
   )

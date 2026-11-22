@@ -2,14 +2,16 @@
 
 ## Hypothesis and treatment
 
-Repeating the supplied home-trial and shipping conditions immediately below Add to cart will reduce uncertainty at the price decision and increase confirmed cart additions. This is a hypothesis, not an observed customer objection or an uplift claim.
+Repeating the supplied home-trial and shipping conditions immediately above Add to cart will reduce uncertainty at the price decision and increase confirmed cart additions. This is a hypothesis, not an observed customer objection or an uplift claim.
 
 - **Control:** the existing configurator and purchase action.
-- **Variant:** exactly the same configurator, with the first two entries of the supplied `trust` content repeated below the purchase button. No changed prices, defaults, membership disclosure, discounts or new promises.
+- **Variant:** exactly the same configurator, with the first two entries of the supplied `trust` content repeated between the membership disclosure and the purchase button. No changed prices, defaults, membership disclosure, discounts or new promises.
 - Desktop places the two conditions side by side; mobile stacks them. No badges, new colors, animation or extra interactive steps.
 - Copy remains “60 nights at home” with the supplied full-refund explanation, and “Free shipping both ways” with the supplied 28-country qualification. This is not a claim of a free trial without payment.
 
 These facts already appear below the hero. The experiment tests their repetition at the purchase decision, not a change in the commercial offer.
+
+Pre-launch refinement: the initial local implementation placed the conditions below the button. They were moved above it so the decision sequence is total → membership disclosure → reassurance → action. No customer run has started; development impressions are not experiment results. Freeze this final treatment before customer enrollment.
 
 ## Assignment and first paint
 
