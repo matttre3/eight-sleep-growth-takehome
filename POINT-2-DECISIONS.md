@@ -82,3 +82,7 @@ Gli eventi client hanno un event_id, vengono conservati singolarmente nel browse
 Venticinque test automatici coprono catalogo, importi, ripristino carrello, identità, iscrizioni, scopi distinti, deduplicazione e report. Le prove in Chrome hanno verificato tutte le configurazioni, entrambi gli ordini email/carrello, rimozione, svuotamento, persistenza, focus, errori del form, rete interrotta e chiusura effettiva della scheda. Layout controllato a 320, 390, 768 e 1440px. Non sono stati usati dispositivi fisici o eseguiti test con screen reader.
 
 JSONL è una persistenza locale per il take-home, non un database di produzione. Il punto 3 rimane necessario per l'audit completo del funnel, l'attribuzione UTM, bounce, scroll e controlli di qualità. Il punto 2 prepara conversioni collegabili e un report verificabile, senza dichiarare conclusi i punti successivi.
+
+## Aggiornamento del punto 3
+
+L'audit successivo e i fix analytics sono ora implementati. Le vecchie note sui limiti del trasporto e sulle attività del punto 3 descrivono lo stato alla chiusura del punto 2. Per la versione corrente, con 42 test e report settimanale, vedere POINT-3.md.

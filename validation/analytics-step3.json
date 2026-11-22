@@ -1,0 +1,27 @@
+{
+  "recorded_on": "2026-11-22",
+  "unit_tests_passed": 42,
+  "environment": "Local Chrome via CDP with real local collector; viewport emulation, not physical devices.",
+  "checks": {
+    "single_page_view": true,
+    "offscreen_views_absent": true,
+    "background_time_excluded": true,
+    "active_time_engagement": true,
+    "attribution_persisted": true,
+    "profile_identity_not_collected": true,
+    "form_exposure_deduplicated": true,
+    "scroll_thresholds": [
+      25,
+      50,
+      75,
+      90,
+      100
+    ],
+    "capture_attribution_and_privacy": true,
+    "confirmations_not_form_exposures": true,
+    "funnel_complete": true,
+    "session_reload_and_expiry": true,
+    "timeout_retry_and_parallel_delivery": true,
+    "closed_tab_recovery": true
+  }
+}
