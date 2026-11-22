@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getVariant, PRICING_EXPERIMENT } from './experiment'
+import { getVariant, PRICING_EXPERIMENT, previewVariant } from './experiment'
 import { sanitizeEvent } from '../../shared/measurement.mjs'
 
 const id = '11111111-1111-4111-8111-111111111111'
@@ -24,6 +24,12 @@ describe('visitor experiment assignment', () => {
   })
   it('rejects missing identity instead of silently rebucketing', () => {
     expect(() => getVariant(PRICING_EXPERIMENT, '')).toThrow()
+  })
+  it('limits visual previews to development and known variants', () => {
+    expect(previewVariant('?preview_pricing=variant', true)).toBe('variant')
+    expect(previewVariant('?preview_pricing=control', true)).toBe('control')
+    expect(previewVariant('?preview_pricing=variant', false)).toBeNull()
+    expect(previewVariant('?preview_pricing=other', true)).toBeNull()
   })
   it('validates experiment keys and assignment and strips unneeded fields', () => {
     const event = { schema_version: 2, event: 'experiment_exposure', event_id: id, anon_id: id, session_id: id, ts: '2026-08-15T10:00:00Z', path: '/', props: { experiment: PRICING_EXPERIMENT, variant: getVariant(PRICING_EXPERIMENT, id), email: 'private@example.test' } }
