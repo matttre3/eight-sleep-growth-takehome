@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { sanitizeEvent } from '../shared/measurement.mjs'
+import { rate, difference, srm } from './statistics.mjs'
 import { CONVERSION_WINDOW_DAYS, PRICING_EXPERIMENT } from '../shared/experiment.mjs'
 
 const day = 86400000
@@ -14,29 +15,6 @@ export function guardrailSamplePerArm(p0, margin) {
   if (!(p0 > 0 && p0 < 1 && margin > 0 && margin < p0)) throw Error('Invalid guardrail sizing inputs')
   return Math.ceil(2*p0*(1-p0)*(1.959963984540054+.8416212335729143)**2/margin**2)
 }
-function rate(successes, total) {
-  if (!total) return { successes, total, rate: null, interval_95: null }
-  const p = successes / total, z = 1.959963984540054, d = 1 + z * z / total
-  const center = (p + z * z / (2 * total)) / d
-  const half = z * Math.sqrt(p * (1-p) / total + z * z / (4 * total * total)) / d
-  return { successes, total, rate: p, interval_95: [Math.max(0, center-half), Math.min(1, center+half)] }
-}
-function difference(control, variant) {
-  if (control.rate === null || variant.rate === null) return null
-  const delta = variant.rate - control.rate
-  return { absolute: delta, relative: control.rate ? delta / control.rate : null, interval_95: [
-    Math.max(-1, delta-Math.hypot(variant.rate-variant.interval_95[0], control.interval_95[1]-control.rate)),
-    Math.min(1, delta+Math.hypot(variant.interval_95[1]-variant.rate, control.rate-control.interval_95[0])),
-  ] }
-}
-function srm(control, variant) {
-  const n = control + variant
-  if (!n) return { control, variant, p_value: null, alert: false }
-  const x = Math.abs(control-variant)/Math.sqrt(2*n), t = 1/(1+.3275911*x)
-  const p = (((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x)
-  return { control, variant, p_value: Math.min(1,Math.max(0,p)), alert: p < .001 }
-}
-
 /** Intention-to-treat: enrollment is before the purchase-area UI differs. */
 export function experimentReport(input, { now = new Date(), from = '1970-01-01T00:00:00Z', to = now } = {}) {
   const asOf = +new Date(now), start = +new Date(from), end = +new Date(to)

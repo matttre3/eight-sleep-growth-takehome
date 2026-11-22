@@ -13,7 +13,9 @@
     "report:demo": "node scripts/demo-weekly-report.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
     "report:experiment": "node scripts/experiment-report.mjs",
-    "report:experiment:demo": "node scripts/demo-experiment-report.mjs"
+    "report:experiment:demo": "node scripts/demo-experiment-report.mjs",
+    "report:hero": "node scripts/hero-report.mjs",
+    "plan:next-test": "node scripts/next-test-plan.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
