@@ -22,7 +22,7 @@ This layout keeps the reference, selected competitor and paired values in contex
 ## Changed files
 
 - starter/src/content.ts: supplied comparison data.
-- starter/src/sections/Comparison.tsx: unchanged desktop renderer; mobile sticky header, native select and feature-by-feature description list.
+- starter/src/sections/Comparison.tsx: unchanged desktop renderer; mobile sticky header, custom Select and feature-by-feature description list.
 - starter/src/components/Select.tsx and Select.css: reusable controlled combobox and brand styles.
 - starter/src/App.tsx: section placement.
 - starter/src/styles.css: comparison styles. Latest redesign changes only the mobile media query.
@@ -38,7 +38,7 @@ This layout keeps the reference, selected competitor and paired values in contex
 - Custom select checks passed for keyboard opening, End/Enter selection, Escape cancellation with focus retained, typeahead, Tab dismissal, pointer selection, outside-pointer dismissal, 320/390px menu bounds and long-name wrapping. Verified Drift Pro remains fixed and the selected competitor updates all comparison values.
 - Visually inspected mobile start, mobile mid-scroll and preserved desktop screenshots.
 - Mechanical design scan flags only the incumbent Inter font, retained to respect the site design.
-- These checks use desktop Chrome emulation; physical iOS/Android devices were not tested. The original site navigation has a separate overflow at 320px, outside the comparison change; the comparison itself fits.
+- These checks use desktop Chrome emulation; physical iOS/Android devices were not tested. The original navigation overflow noted during this stage was subsequently corrected with narrow-screen nav styles; final browser regression checks the whole page at 320px.
 
 ## AI workflow
 
@@ -61,3 +61,8 @@ Fixed a reported hairline gap at the sticky navigation seam by overlapping its l
 ## Mobile reference emphasis
 
 On user approval, inverted the two mobile value surfaces: Drift Pro uses surfaceRaised and the competitor uses surface. No new colors; header, selector and desktop remain unchanged.
+
+
+## Final delivery review
+
+An independent read-only review compared all eight feature labels and 24 values against the supplied copy and found no material discrepancy. The final browser regression also changes the competitor, checks all paired values and the fixed Drift Pro reference, and verifies that the desktop table retains all values. Earlier iteration notes above describe the point-in-time workflow, not unfinished work in later assignment points.

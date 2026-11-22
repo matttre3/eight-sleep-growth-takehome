@@ -2,7 +2,7 @@
 
 ## Hypothesis and treatment
 
-Repeating the supplied home-trial and shipping conditions immediately above Add to cart will reduce uncertainty at the price decision and increase confirmed cart additions. This is a hypothesis, not an observed customer objection or an uplift claim.
+Repeating the supplied home-trial and shipping conditions immediately above Add to cart will reduce uncertainty at the price decision and increase recorded client cart additions. This is a hypothesis, not an observed customer objection or an uplift claim.
 
 - **Control:** the existing configurator and purchase action.
 - **Variant:** exactly the same configurator, with the first two entries of the supplied `trust` content repeated between the membership disclosure and the purchase button. No changed prices, defaults, membership disclosure, discounts or new promises.
@@ -111,4 +111,9 @@ Move the configurator immediately after the profile picker while retaining all t
 - [x] Reproducible report, synthetic example and regression checks.
 - [ ] Real traffic experiment and business approval of safety tolerance; not part of local results.
 
-The historical `hero_ecap_v3` decision remains point 5.
+The historical `hero_ecap_v3` decision is completed separately in [POINT-5.md](POINT-5.md).
+
+
+## Final measurement hardening
+
+Assignment tests now freeze known results and use alphabetic UUIDs for case normalization. The visibility helper requires the whole actual experiment block, even if it is taller than the usable viewport; it does not reduce the requirement to a viewport-sized portion. Scroll/resize remeasurement and a final foreground/geometry check prevent the fixed-threshold gap, and an open cart dialog excludes background exposure. These are diagnostic refinements before customer enrollment, not changes during a live run. Shared statistical primitives and their reference tests are in starter/scripts/statistics.mjs and statistics.test.js. The future configuration-placement test has a runnable sizing/risk plan via npm run plan:next-test.
