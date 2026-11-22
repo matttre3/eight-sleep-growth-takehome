@@ -3,6 +3,7 @@ import { createSessionManager } from './session'
 import { createTransport, OUTBOX_PREFIX } from './transport'
 import { ENGAGEMENT_MS, MEANINGFUL_EVENTS, SCROLL_STEPS, sanitizeEvent } from '../../shared/measurement.mjs'
 import type { Attribution, Envelope, EventName } from '../../shared/measurement.mjs'
+import { getVariant, PRICING_EXPERIMENT } from './experiment'
 
 export type Context = { schema_version: 2; anon_id: string; session_id: string; attribution: Attribution }
 const diagnostics: Record<string, number> = {}
@@ -35,6 +36,24 @@ export async function getVisitorContext(): Promise<Context> {
   })
 }
 export async function getAnonId() { return (await getVisitorContext()).anon_id }
+// Synchronous identity lookup lets React paint the assigned UI on its first render.
+// Without persistent identity, show control and exclude this browser from the test.
+export function getExperimentVisitor() {
+  const anonId = identity()
+  try { return { anonId, persistent: !!storage && storage.getItem('ss_anon_id') === anonId } }
+  catch { return { anonId, persistent: false } }
+}
+const experimentRecorded = new Set<string>()
+export async function trackExperiment(event: 'experiment_eligible' | 'experiment_exposure') {
+  const visitor = getExperimentVisitor()
+  if (!visitor.persistent || experimentRecorded.has(event)) return
+  experimentRecorded.add(event)
+  const ts = new Date().toISOString()
+  const context = await getVisitorContext()
+  const body = envelope(context, event, { experiment: PRICING_EXPERIMENT, variant: getVariant(PRICING_EXPERIMENT, context.anon_id) }, await stableId(context.anon_id, `${PRICING_EXPERIMENT}:${event}`))
+  body.ts = ts
+  if (!transport.enqueue(body)) experimentRecorded.delete(event)
+}
 async function stableId(sessionId: string, key: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${sessionId}:${key}`))).slice(0, 16)
   bytes[6] = bytes[6] & 15 | 64; bytes[8] = bytes[8] & 63 | 128

@@ -1,9 +1,10 @@
+import { getVariant, PRICING_EXPERIMENT } from './experiment.mjs'
 export const SESSION_TIMEOUT = 30 * 60 * 1000
 export const ENGAGEMENT_MS = 10000
 export const QUEUE_TTL = 7 * 86400000
 export const SCROLL_STEPS = [25, 50, 75, 90, 100]
 export const PLACEMENTS = ['after_features', 'after_pricing']
-export const EVENT_NAMES = ['session_start', 'page_view', 'engagement', 'session_progress', 'scroll_depth', 'email_form_view', 'pricing_view', 'cta_click', 'feature_change', 'profile_interaction', 'configuration_change', 'email_submit', 'email_error', 'add_to_cart', 'email_capture']
+export const EVENT_NAMES = ['session_start', 'page_view', 'engagement', 'session_progress', 'scroll_depth', 'email_form_view', 'pricing_view', 'cta_click', 'feature_change', 'profile_interaction', 'configuration_change', 'email_submit', 'email_error', 'add_to_cart', 'email_capture', 'experiment_eligible', 'experiment_exposure']
 export const MEANINGFUL_EVENTS = ['cta_click', 'feature_change', 'profile_interaction', 'configuration_change', 'email_submit', 'add_to_cart', 'email_capture']
 export const CHANNELS = ['direct', 'paid_social', 'organic_social', 'paid_search', 'organic_search', 'branded_search', 'non_brand_search', 'email', 'affiliate', 'podcast', 'referral', 'other', 'unknown']
 export const isUuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
@@ -69,6 +70,9 @@ export function sanitizeEvent(input, { now = Date.now(), allowCapture = false } 
   const p = input.props ?? {}, props = {}
   if (typeof p !== 'object' || Array.isArray(p)) return { error: 'invalid_props' }
   switch (input.event) {
+    case 'experiment_eligible': case 'experiment_exposure':
+      if (version !== 2 || p.experiment !== PRICING_EXPERIMENT || p.variant !== getVariant(PRICING_EXPERIMENT, input.anon_id)) return { error: 'invalid_experiment' }
+      Object.assign(props, { experiment: PRICING_EXPERIMENT, variant: p.variant }); break
     case 'page_view': if (version === 2 && !isUuid(p.page_id)) return { error: 'invalid_props' }; if (isUuid(p.page_id)) props.page_id = p.page_id; break
     case 'engagement': if (!['active_time', 'interaction', 'conversion'].includes(p.reason)) return { error: 'invalid_props' }; props.reason = p.reason; break
     case 'session_progress':
